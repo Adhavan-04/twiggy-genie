@@ -10,7 +10,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for design decisions.
 
 ## Live demo
 
-_Add your deployed URL here._
+https://twiggy-genie-kcvf.onrender.com (MCP endpoint: /mcp)
 
 ## Run locally (Node 22+)
 
@@ -113,5 +113,6 @@ Hinglish, voice in and out (browser speech APIs), time-of-day suggestions.
 - Spoken limits ("no peanuts", "under 300") are read by patterns for common English and Hinglish phrasing. Profile allergens are always enforced.
 - Opening hours are only enforced with `ENFORCE_OPEN_HOURS=true`; `is_open: false` is always enforced.
 - Rate limits and live updates are in memory, so run a single instance.
-#   t w i g g y - g e n i e  
+#   t w i g g y - g e n i e 
+ 
  
