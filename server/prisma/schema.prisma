@@ -1,0 +1,113 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// engineType "client" = no Rust query engine; queries go through the libSQL driver adapter,
+// so the same code runs on a local SQLite file or a hosted Turso database.
+generator client {
+  provider   = "prisma-client-js"
+  engineType = "client"
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  address      String
+  city         String
+  lat          Float
+  lng          Float
+  diet         String // veg | jain | eggetarian | nonveg
+  allergens    String   @default("[]") // JSON array
+  budget       Int      @default(500)
+  createdAt    DateTime @default(now())
+}
+
+model Token {
+  hash      String   @id // sha256 of the bearer token; the raw token is never stored
+  userId    String
+  expiresAt DateTime
+}
+
+model Restaurant {
+  id          String  @id
+  name        String
+  city        String
+  cuisine     String
+  description String // untrusted text: never sent to the LLM or MCP clients
+  lat         Float
+  lng         Float
+  rating      Float
+  openHours   String
+  isOpen      Boolean
+  priceBand   Int
+  dishes      Dish[]
+}
+
+model Dish {
+  id           String     @id
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id])
+  name         String
+  vegType      String // veg | egg | nonveg
+  jainFriendly Boolean
+  spiceLevel   Int
+  allergens    String // JSON array
+  price        Int
+  prepMinutes  Int
+  rating       Float
+
+  @@index([restaurantId])
+}
+
+model CartItem {
+  userId   String
+  dishId   String
+  quantity Int
+
+  @@id([userId, dishId])
+}
+
+model Confirmation {
+  id                String    @id
+  userId            String
+  cartHash          String
+  total             Int
+  expiresAt         DateTime
+  usedAt            DateTime?
+  highValueWarnedAt DateTime?
+}
+
+model Order {
+  id             String      @id
+  userId         String
+  restaurantId   String
+  restaurantName String
+  status         String
+  total          Int
+  address        String
+  etaMinutes     Int
+  confirmationId String      @unique
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @default(now())
+  items          OrderItem[]
+
+  @@index([userId])
+}
+
+model OrderItem {
+  id       Int    @id @default(autoincrement())
+  orderId  String
+  order    Order  @relation(fields: [orderId], references: [id])
+  dishId   String
+  name     String
+  price    Int
+  quantity Int
+}
+
+model Conversation {
+  userId String @id
+  state  String // JSON: chat history, pending confirmation, per-request constraints
+}
