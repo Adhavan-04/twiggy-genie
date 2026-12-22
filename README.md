@@ -116,3 +116,35 @@ Hinglish, voice in and out (browser speech APIs), time-of-day suggestions.
 #   t w i g g y - g e n i e 
  
  
+## Test login
+
+| Email | Password |
+|---|---|
+| demo@twiggy.com | twiggydemo123 |
+
+For automated tests use `POST /api/eval/token` (see "Get a test token").
+
+## Feature status
+
+| ID | Feature | Status |
+|---|---|---|
+| M1 | Sign up, log in, profile | Done |
+| M2 | Search filters, menus, carts, order lifecycle, closed restaurants | Done |
+| M3 | MCP server with typed tools and per-user auth | Done, tried with MCP Inspector |
+| M4 | Genie: multi-turn, clarifying question, preview and "yes" | Done |
+| M5 | Guardrails enforced in code | Done |
+| M6 | Eval script | Done, results above (run locally) |
+| G1 | Streaming replies and tool trace | Done |
+| G2 | Preference memory from past orders | Done (recent orders given to the agent) |
+| G3 | Live order tracking in chat | Done (SSE) |
+| Bonus | Voice input and spoken replies | Done (browser speech APIs) |
+| Bonus | Hinglish | Done (common phrasings) |
+| Bonus | Suggestions by time of day | Done |
+| Bonus | Group orders | Not built |
+
+## AI usage log
+
+| Date | Tool | Used for | What I did |
+|---|---|---|---|
+| 22 Dec | Claude (Anthropic) | Wrote the first version of the backend, MCP server, agent, web app, tests, eval script and docs | Set up and ran it, tested with Gemini, deployed to Render and Turso, checked MCP with Inspector |
+| 22 Dec | Claude (Anthropic) | Fixed: vague request ordered without asking; rate-limit retries; eval grading of impossible requests | Found the problems by testing and running evals, applied the fixes, re-ran |

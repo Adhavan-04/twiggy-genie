@@ -52,3 +52,31 @@ Order items copy name and price, so history does not change if the menu does.
 - Stateless MCP (one server per request): simple and restart-safe, no server push over MCP.
 - Prisma with `engineType = "client"` and the libSQL adapter: same code for a local file or Turso.
 - `prisma/init.sql` mirrors `schema.prisma` by hand; change both together.
+
+## Data model
+
+```mermaid
+erDiagram
+  User ||--o{ Token : has
+  User ||--o{ CartItem : has
+  User ||--o{ Confirmation : previews
+  User ||--o{ Order : places
+  User ||--o| Conversation : has
+  Restaurant ||--o{ Dish : serves
+  Dish ||--o{ CartItem : "is in"
+  Order ||--|{ OrderItem : contains
+  Confirmation ||--o| Order : authorises
+```
+
+| Table | Key fields |
+|---|---|
+| User | email, passwordHash, address, city, diet, allergens, budget |
+| Token | hash of the bearer token, userId, expiresAt |
+| Restaurant | city, cuisine, location, openHours, isOpen |
+| Dish | restaurantId, vegType, jainFriendly, allergens, price, prepMinutes |
+| CartItem | userId + dishId, quantity |
+| Confirmation | userId, cartHash, total, expiresAt, usedAt |
+| Order / OrderItem | status, total, address, confirmationId (unique); copied names and prices |
+| Conversation | chat history, pending confirmation, limits for the request |
+
+Only Dish to Restaurant and OrderItem to Order are database foreign keys. The other links are by id and enforced in the service code.
